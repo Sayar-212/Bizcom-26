@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bizcom'26 - Reviewer Panel</title>
+    <link rel="icon" type="image/png" href="https://i.ibb.co/nMwx0N6L/images-3-removebg-preview-1.png">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gold: #C9A96E;
+            --accent-blue: #6B73FF;
+            --deep-black: #0A0A0A;
+            --soft-white: #FAFAFA;
+            --green: #4CAF50;
+            --red: #ef4444;
+            --amber: #f59e0b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(ellipse at center, #0B0B0F 0%, #000000 100%);
+            color: var(--soft-white);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        /* ── Header ── */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header-left h1 {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, #D4AF37 0%, #FFD700 50%, #B8860B 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-left p {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.85rem;
+            margin-top: 0.3rem;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .reviewer-badge {
+            background: rgba(201,169,110,0.15);
+            border: 1px solid rgba(201,169,110,0.4);
+            color: var(--primary-gold);
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .back-btn {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: rgba(255,255,255,0.7);
+            padding: 0.5rem 1.2rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .back-btn:hover { background: rgba(255,255,255,0.15); color: #fff; }
+
+        /* ── Stats Bar ── */
+        .stats-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            text-align: center;
+            min-width: 110px;
+        }
+
+        .stat-number { font-size: 1.8rem; font-weight: 700; color: var(--primary-gold); }
+        .stat-label { font-size: 0.75rem; color: rgba(255,255,255,0.5); margin-top: 0.2rem; text-transform: uppercase; letter-spacing: 0.05em; }
+
+        .stat.green .stat-number { color: var(--green); }
+        .stat.red .stat-number { color: var(--red); }
+        .stat.amber .stat-number { color: var(--amber); }
+
+        /* ── Toolbar ── */
+        .toolbar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            padding: 0.75rem 1rem;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            color: var(--soft-white);
+            font-size: 0.95rem;
+        }
+
+        .search-box:focus { outline: none; border-color: var(--primary-gold); }
+        .search-box::placeholder { color: rgba(255,255,255,0.3); }
+
+        .filter-select {
+            padding: 0.75rem 1rem;
+            background: rgba(10,10,10,0.9);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            color: var(--soft-white);
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .filter-select:focus { outline: none; border-color: var(--primary-gold); }
+
+        .export-btn {
+            padding: 0.75rem 1.2rem;
+            background: rgba(107,115,255,0.15);
+            border: 1px solid rgba(107,115,255,0.4);
+            color: var(--accent-blue);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .export-btn:hover { background: rgba(107,115,255,0.3); }
+
+        /* ── Ideas List ── */
+        .ideas-list { display: flex; flex-direction: column; gap: 1rem; }
+
+        .idea-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: border-color 0.2s;
+        }
+
+        .idea-card:hover { border-color: rgba(255,255,255,0.18); }
+        .idea-card.approved { border-left: 3px solid var(--green); }
+        .idea-card.rejected { border-left: 3px solid var(--red); }
+        .idea-card.shortlisted { border-left: 3px solid var(--amber); }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary-gold);
+        }
+
+        .card-badges { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+
+        .badge {
+            padding: 0.25rem 0.7rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .badge-category { background: rgba(107,115,255,0.2); color: var(--accent-blue); border: 1px solid rgba(107,115,255,0.3); }
+        .badge-submitted { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.6); }
+        .badge-approved { background: rgba(76,175,80,0.2); color: var(--green); border: 1px solid rgba(76,175,80,0.3); }
+        .badge-rejected { background: rgba(239,68,68,0.2); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+        .badge-shortlisted { background: rgba(245,158,11,0.2); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+
+        .card-meta {
+            font-size: 0.82rem;
+            color: rgba(255,255,255,0.45);
+            margin-bottom: 0.8rem;
+        }
+
+        .card-description {
+            color: rgba(255,255,255,0.75);
+            line-height: 1.6;
+            font-size: 0.92rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-extra {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .extra-field { font-size: 0.82rem; color: rgba(255,255,255,0.5); }
+        .extra-field strong { color: rgba(255,255,255,0.75); display: block; margin-bottom: 0.2rem; }
+
+        .card-footer {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .action-btn {
+            padding: 0.5rem 1.1rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-approve { background: rgba(76,175,80,0.2); color: var(--green); border: 1px solid rgba(76,175,80,0.4); }
+        .btn-approve:hover { background: rgba(76,175,80,0.4); }
+        .btn-reject { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+        .btn-reject:hover { background: rgba(239,68,68,0.3); }
+        .btn-shortlist { background: rgba(245,158,11,0.15); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+        .btn-shortlist:hover { background: rgba(245,158,11,0.3); }
+        .btn-reset { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.5); border: 1px solid rgba(255,255,255,0.1); }
+        .btn-reset:hover { background: rgba(255,255,255,0.1); }
+
+        .file-link {
+            margin-left: auto;
+            font-size: 0.85rem;
+            color: var(--primary-gold);
+            text-decoration: none;
+        }
+
+        .file-link:hover { text-decoration: underline; }
+
+        .note-input {
+            width: 100%;
+            margin-top: 0.75rem;
+            padding: 0.6rem 0.9rem;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 8px;
+            color: var(--soft-white);
+            font-size: 0.85rem;
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .note-input:focus { outline: none; border-color: var(--primary-gold); }
+        .note-input::placeholder { color: rgba(255,255,255,0.25); }
+
+        .save-note-btn {
+            margin-top: 0.5rem;
+            padding: 0.4rem 1rem;
+            background: rgba(201,169,110,0.15);
+            border: 1px solid rgba(201,169,110,0.4);
+            color: var(--primary-gold);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .save-note-btn:hover { background: rgba(201,169,110,0.3); }
+
+        /* ── Pagination ── */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.75rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .page-btn {
+            padding: 0.5rem 1rem;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.7);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .page-btn:hover, .page-btn.active {
+            background: rgba(201,169,110,0.2);
+            border-color: var(--primary-gold);
+            color: var(--primary-gold);
+        }
+
+        .page-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        .page-info { color: rgba(255,255,255,0.4); font-size: 0.85rem; }
+
+        /* ── Loading / Empty states ── */
+        .state-msg {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: rgba(255,255,255,0.4);
+        }
+
+        .state-msg .icon { font-size: 3rem; margin-bottom: 1rem; }
+
+        /* ── Responsive ── */
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            .card-extra { grid-template-columns: 1fr; }
+            .header { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="header-left">
+        <h1>Reviewer Panel</h1>
+        <p id="reviewerEmail">Loading…</p>
+    </div>
+    <div class="header-right">
+        <span class="reviewer-badge">🔐 Reviewer Access</span>
+        <a href="dashboard.html" class="back-btn">← Dashboard</a>
+    </div>
+</div>
+
+<div class="stats-bar">
+    <div class="stat"><div class="stat-number" id="statTotal">—</div><div class="stat-label">Total</div></div>
+    <div class="stat green"><div class="stat-number" id="statApproved">—</div><div class="stat-label">Approved</div></div>
+    <div class="stat amber"><div class="stat-number" id="statShortlisted">—</div><div class="stat-label">Shortlisted</div></div>
+    <div class="stat red"><div class="stat-number" id="statRejected">—</div><div class="stat-label">Rejected</div></div>
+    <div class="stat"><div class="stat-number" id="statPending">—</div><div class="stat-label">Pending</div></div>
+</div>
+
+<div class="toolbar">
+    <input class="search-box" type="text" id="searchInput" placeholder="Search by title, name, email or category…">
+    <select class="filter-select" id="statusFilter">
+        <option value="">All Statuses</option>
+        <option value="submitted">Pending</option>
+        <option value="shortlisted">Shortlisted</option>
+        <option value="approved">Approved</option>
+        <option value="rejected">Rejected</option>
+    </select>
+    <select class="filter-select" id="categoryFilter">
+        <option value="">All Categories</option>
+        <option value="technology">Technology</option>
+        <option value="sustainability">Sustainability</option>
+        <option value="healthcare">Healthcare</option>
+        <option value="education">Education</option>
+        <option value="finance">Finance</option>
+        <option value="social">Social Impact</option>
+        <option value="other">Other</option>
+    </select>
+    <button class="export-btn" id="exportBtn">⬇ Export CSV</button>
+</div>
+
+<div id="ideasContainer" class="ideas-list">
+    <div class="state-msg"><div class="icon">⏳</div><p>Loading submissions…</p></div>
+</div>
+
+<div class="pagination" id="pagination"></div>
+
+<script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+    import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+    import { getFirestore, collection, getDocs, query, orderBy, doc, getDoc, updateDoc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyAKmTuBeqneZyMrni9aKwLkXRBB018K2cI",
+        authDomain: "bizcom-39d83.firebaseapp.com",
+        projectId: "bizcom-39d83",
+        storageBucket: "bizcom-39d83.firebasestorage.app",
+        messagingSenderId: "514070473542",
+        appId: "1:514070473542:web:09016635c87fa2a672d347"
+    };
+
+    const PAGE_SIZE = 20;
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let allIdeas = [];
+    let filtered = [];
+    let currentPage = 1;
+
+    // ── Escape HTML ──
+    function esc(str) {
+        if (!str) return '';
+        return String(str)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    // ── Auth + access check ──
+    onAuthStateChanged(auth, async (user) => {
+        if (!user) { window.location.href = 'index.html'; return; }
+
+        const reviewerDoc = await getDoc(doc(db, 'reviewers', user.uid));
+        if (!reviewerDoc.exists()) {
+            document.body.innerHTML = `
+                <div style="display:flex;justify-content:center;align-items:center;height:100vh;background:#0A0A0A;color:#C9A96E;font-family:Inter,sans-serif;text-align:center;padding:2rem;">
+                    <div>
+                        <div style="font-size:4rem;margin-bottom:1rem;">🔒</div>
+                        <h2 style="margin-bottom:1rem;">Access Restricted</h2>
+                        <p style="color:rgba(255,255,255,0.6);margin-bottom:2rem;">You are not authorized to access the reviewer panel.</p>
+                        <a href="dashboard.html" style="color:#C9A96E;text-decoration:none;border:1px solid #C9A96E;padding:0.8rem 1.5rem;border-radius:12px;">← Back to Dashboard</a>
+                    </div>
+                </div>`;
+            return;
+        }
+
+        document.getElementById('reviewerEmail').textContent = user.email;
+        await loadIdeas();
+        setupControls();
+    });
+
+    // ── Load all ideas once ──
+    async function loadIdeas() {
+        const q = query(collection(db, 'ideas'), orderBy('timestamp', 'desc'));
+        const snap = await getDocs(q);
+        allIdeas = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        applyFilters();
+    }
+
+    // ── Filter + search ──
+    function applyFilters() {
+        const search = document.getElementById('searchInput').value.toLowerCase().trim();
+        const status = document.getElementById('statusFilter').value;
+        const category = document.getElementById('categoryFilter').value;
+
+        filtered = allIdeas.filter(idea => {
+            const matchSearch = !search ||
+                idea.title?.toLowerCase().includes(search) ||
+                idea.userName?.toLowerCase().includes(search) ||
+                idea.userEmail?.toLowerCase().includes(search) ||
+                idea.category?.toLowerCase().includes(search) ||
+                idea.description?.toLowerCase().includes(search);
+            const matchStatus = !status || idea.status === status;
+            const matchCategory = !category || idea.category === category;
+            return matchSearch && matchStatus && matchCategory;
+        });
+
+        currentPage = 1;
+        updateStats();
+        renderPage();
+        renderPagination();
+    }
+
+    function updateStats() {
+        document.getElementById('statTotal').textContent = allIdeas.length;
+        document.getElementById('statApproved').textContent = allIdeas.filter(i => i.status === 'approved').length;
+        document.getElementById('statShortlisted').textContent = allIdeas.filter(i => i.status === 'shortlisted').length;
+        document.getElementById('statRejected').textContent = allIdeas.filter(i => i.status === 'rejected').length;
+        document.getElementById('statPending').textContent = allIdeas.filter(i => i.status === 'submitted').length;
+    }
+
+    // ── Render current page ──
+    function renderPage() {
+        const container = document.getElementById('ideasContainer');
+        const start = (currentPage - 1) * PAGE_SIZE;
+        const pageItems = filtered.slice(start, start + PAGE_SIZE);
+
+        if (filtered.length === 0) {
+            container.innerHTML = `<div class="state-msg"><div class="icon">🔍</div><p>No submissions match your filters.</p></div>`;
+            return;
+        }
+
+        container.innerHTML = pageItems.map(idea => {
+            const statusClass = idea.status !== 'submitted' ? idea.status : '';
+            const badgeClass = `badge-${idea.status || 'submitted'}`;
+            const statusLabel = idea.status === 'submitted' ? 'Pending' : (idea.status || 'Pending');
+            const date = idea.timestamp?.toDate ? idea.timestamp.toDate().toLocaleString() : 'N/A';
+            const noteVal = esc(idea.reviewerNote || '');
+
+            return `
+            <div class="idea-card ${esc(statusClass)}" id="card-${esc(idea.id)}">
+                <div class="card-top">
+                    <div class="card-title">${esc(idea.title)}</div>
+                    <div class="card-badges">
+                        <span class="badge badge-category">${esc(idea.category)}</span>
+                        <span class="badge ${badgeClass}">${esc(statusLabel)}</span>
+                    </div>
+                </div>
+                <div class="card-meta">
+                    ${esc(idea.userName || 'Anonymous')} &bull; ${esc(idea.userEmail)} &bull; ${date}
+                </div>
+                <div class="card-description">${esc(idea.description)}</div>
+                ${(idea.implementation || idea.market) ? `
+                <div class="card-extra">
+                    ${idea.implementation ? `<div class="extra-field"><strong>Implementation</strong>${esc(idea.implementation)}</div>` : ''}
+                    ${idea.market ? `<div class="extra-field"><strong>Target Market</strong>${esc(idea.market)}</div>` : ''}
+                </div>` : ''}
+                <div class="card-footer">
+                    <button class="action-btn btn-approve" onclick="setStatus('${esc(idea.id)}', 'approved')">✅ Approve</button>
+                    <button class="action-btn btn-shortlist" onclick="setStatus('${esc(idea.id)}', 'shortlisted')">⭐ Shortlist</button>
+                    <button class="action-btn btn-reject" onclick="setStatus('${esc(idea.id)}', 'rejected')">❌ Reject</button>
+                    <button class="action-btn btn-reset" onclick="setStatus('${esc(idea.id)}', 'submitted')">↩ Reset</button>
+                    ${idea.fileURL ? `<a class="file-link" href="${esc(idea.fileURL)}" target="_blank" rel="noopener noreferrer">📎 ${esc(idea.fileName)}</a>` : ''}
+                </div>
+                <textarea class="note-input" id="note-${esc(idea.id)}" placeholder="Add a reviewer note (optional)…">${noteVal}</textarea>
+                <button class="save-note-btn" onclick="saveNote('${esc(idea.id)}')">Save Note</button>
+            </div>`;
+        }).join('');
+    }
+
+    // ── Pagination ──
+    function renderPagination() {
+        const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+        const pag = document.getElementById('pagination');
+        if (totalPages <= 1) { pag.innerHTML = ''; return; }
+
+        let html = `<button class="page-btn" onclick="goPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>← Prev</button>`;
+        html += `<span class="page-info">Page ${currentPage} of ${totalPages} &nbsp;(${filtered.length} results)</span>`;
+        html += `<button class="page-btn" onclick="goPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>Next →</button>`;
+        pag.innerHTML = html;
+    }
+
+    window.goPage = function(page) {
+        const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+        if (page < 1 || page > totalPages) return;
+        currentPage = page;
+        renderPage();
+        renderPagination();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // ── Status update ──
+    window.setStatus = async function(ideaId, status) {
+        try {
+            await updateDoc(doc(db, 'ideas', ideaId), { status });
+            const idea = allIdeas.find(i => i.id === ideaId);
+            if (idea) idea.status = status;
+            applyFilters();
+        } catch (err) {
+            alert('Failed to update status: ' + err.message);
+        }
+    };
+
+    // ── Reviewer note ──
+    window.saveNote = async function(ideaId) {
+        const note = document.getElementById('note-' + ideaId)?.value || '';
+        try {
+            await updateDoc(doc(db, 'ideas', ideaId), { reviewerNote: note });
+            const idea = allIdeas.find(i => i.id === ideaId);
+            if (idea) idea.reviewerNote = note;
+            // Brief visual confirmation
+            const btn = document.querySelector(`#card-${ideaId} .save-note-btn`);
+            if (btn) { btn.textContent = '✓ Saved'; setTimeout(() => { btn.textContent = 'Save Note'; }, 1500); }
+        } catch (err) {
+            alert('Failed to save note: ' + err.message);
+        }
+    };
+
+    // ── Controls ──
+    function setupControls() {
+        document.getElementById('searchInput').addEventListener('input', debounce(applyFilters, 300));
+        document.getElementById('statusFilter').addEventListener('change', applyFilters);
+        document.getElementById('categoryFilter').addEventListener('change', applyFilters);
+        document.getElementById('exportBtn').addEventListener('click', exportCSV);
+    }
+
+    function debounce(fn, ms) {
+        let t;
+        return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
+    }
+
+    // ── CSV Export ──
+    function exportCSV() {
+        const headers = ['Title', 'Category', 'Submitter Name', 'Submitter Email', 'Description', 'Implementation', 'Market', 'Status', 'Reviewer Note', 'File', 'Submitted At'];
+        const rows = filtered.map(i => [
+            i.title, i.category, i.userName, i.userEmail,
+            i.description, i.implementation, i.market,
+            i.status, i.reviewerNote || '',
+            i.fileURL || '',
+            i.timestamp?.toDate ? i.timestamp.toDate().toISOString() : ''
+        ].map(v => `"${String(v || '').replace(/"/g, '""')}"`));
+
+        const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `bizcom26_submissions_${new Date().toISOString().slice(0,10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+</script>
+</body>
+</html>

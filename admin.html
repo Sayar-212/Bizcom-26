@@ -140,7 +140,7 @@
     <script type="module">
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
         import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
-        import { getFirestore, collection, onSnapshot, query, orderBy } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+        import { getFirestore, collection, getDocs, query, orderBy, doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 
         const firebaseConfig = {
             apiKey: "AIzaSyAKmTuBeqneZyMrni9aKwLkXRBB018K2cI",
@@ -155,52 +155,76 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        onAuthStateChanged(auth, (user) => {
+        // Escape HTML to prevent XSS
+        function esc(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        onAuthStateChanged(auth, async (user) => {
             if (!user) {
-                window.location.href = 'login.html';
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Check reviewer access via Firestore reviewers collection
+            const reviewerDoc = await getDoc(doc(db, 'reviewers', user.uid));
+            if (!reviewerDoc.exists()) {
+                document.body.innerHTML = `
+                    <div style="display:flex;justify-content:center;align-items:center;height:100vh;background:#0A0A0A;color:#C9A96E;font-family:Inter,sans-serif;text-align:center;padding:2rem;">
+                        <div>
+                            <div style="font-size:4rem;margin-bottom:1rem;">🔒</div>
+                            <h2 style="margin-bottom:1rem;">Access Restricted</h2>
+                            <p style="color:rgba(255,255,255,0.6);margin-bottom:2rem;">You are not authorized to view this page.</p>
+                            <a href="dashboard.html" style="color:#C9A96E;text-decoration:none;border:1px solid #C9A96E;padding:0.8rem 1.5rem;border-radius:12px;">← Back to Dashboard</a>
+                        </div>
+                    </div>`;
                 return;
             }
 
             const q = query(collection(db, 'ideas'), orderBy('timestamp', 'desc'));
-            onSnapshot(q, (snapshot) => {
-                const ideas = [];
-                const today = new Date().toDateString();
-                let todayCount = 0;
+            const snapshot = await getDocs(q);
+            const ideas = [];
+            const today = new Date().toDateString();
+            let todayCount = 0;
 
-                snapshot.forEach((doc) => {
-                    const idea = { id: doc.id, ...doc.data() };
-                    ideas.push(idea);
-                    
-                    if (idea.timestamp?.toDate().toDateString() === today) {
-                        todayCount++;
-                    }
-                });
-
-                document.getElementById('totalIdeas').textContent = ideas.length;
-                document.getElementById('todayIdeas').textContent = todayCount;
-
-                const ideasList = document.getElementById('ideasList');
-                if (ideas.length === 0) {
-                    ideasList.innerHTML = '<p style="text-align: center; color: rgba(255,255,255,0.6);">No ideas submitted yet.</p>';
-                } else {
-                    ideasList.innerHTML = ideas.map(idea => `
-                        <div class="idea-card">
-                            <div class="idea-header">
-                                <div class="idea-title">${idea.title}</div>
-                                <div class="idea-category">${idea.category}</div>
-                            </div>
-                            <div class="idea-meta">
-                                By: ${idea.userName || idea.userEmail} | 
-                                ${idea.timestamp?.toDate().toLocaleDateString()}
-                            </div>
-                            <p style="color: rgba(255,255,255,0.8); line-height: 1.5;">
-                                ${idea.description?.substring(0, 200)}${idea.description?.length > 200 ? '...' : ''}
-                            </p>
-                            ${idea.fileURL ? `<p style="margin-top: 0.5rem;"><a href="${idea.fileURL}" target="_blank" style="color: var(--primary-gold);">📎 ${idea.fileName}</a></p>` : ''}
-                        </div>
-                    `).join('');
-                }
+            snapshot.forEach((d) => {
+                const idea = { id: d.id, ...d.data() };
+                ideas.push(idea);
+                if (idea.timestamp?.toDate().toDateString() === today) todayCount++;
             });
+
+            document.getElementById('totalIdeas').textContent = ideas.length;
+            document.getElementById('todayIdeas').textContent = todayCount;
+
+            const ideasList = document.getElementById('ideasList');
+            ideasList.className = '';
+            if (ideas.length === 0) {
+                ideasList.innerHTML = '<p style="text-align:center;color:rgba(255,255,255,0.6);">No ideas submitted yet.</p>';
+            } else {
+                ideasList.innerHTML = ideas.map(idea => `
+                    <div class="idea-card">
+                        <div class="idea-header">
+                            <div class="idea-title">${esc(idea.title)}</div>
+                            <div class="idea-category">${esc(idea.category)}</div>
+                        </div>
+                        <div class="idea-meta">
+                            By: ${esc(idea.userName || idea.userEmail)} &bull;
+                            ${idea.timestamp?.toDate().toLocaleDateString() || 'N/A'}
+                        </div>
+                        <p style="color:rgba(255,255,255,0.8);line-height:1.5;">
+                            ${esc(idea.description?.substring(0, 200))}${idea.description?.length > 200 ? '...' : ''}
+                        </p>
+                        ${idea.fileURL ? `<p style="margin-top:0.5rem;"><a href="${esc(idea.fileURL)}" target="_blank" rel="noopener noreferrer" style="color:var(--primary-gold);">📎 ${esc(idea.fileName)}</a></p>` : ''}
+                        <p style="margin-top:0.5rem;font-size:0.85rem;color:rgba(255,255,255,0.4);">Status: ${esc(idea.status)}</p>
+                    </div>
+                `).join('');
+            }
         });
     </script>
 </body>

@@ -326,7 +326,7 @@
     <script type="module">
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
         import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
-        import { getFirestore, collection, onSnapshot, query, orderBy } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+        import { getFirestore, collection, query, where, getDocs } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 
         const firebaseConfig = {
             apiKey: "AIzaSyAKmTuBeqneZyMrni9aKwLkXRBB018K2cI",
@@ -342,17 +342,25 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        onAuthStateChanged(auth, (user) => {
+        onAuthStateChanged(auth, async (user) => {
             if (user) {
                 document.getElementById('userName').textContent = user.displayName || 'User';
                 document.getElementById('userAvatar').src = user.photoURL || 'https://via.placeholder.com/50';
-                
-                const q = query(collection(db, 'ideas'), orderBy('timestamp', 'desc'));
-                onSnapshot(q, (snapshot) => {
-                    console.log(`Ideas updated: ${snapshot.size} total`);
-                });
+
+                // Check if this user already submitted — show a subtle indicator on the Submit card
+                const q = query(collection(db, 'ideas'), where('userId', '==', user.uid));
+                const snap = await getDocs(q);
+                if (!snap.empty) {
+                    const tag = document.querySelector('.casket .status-tag.urgent');
+                    if (tag) {
+                        tag.textContent = 'Submitted';
+                        tag.style.background = '#4CAF50';
+                    }
+                    const deadline = document.querySelector('.casket .deadline');
+                    if (deadline) deadline.textContent = '✅ Your idea has been submitted';
+                }
             } else {
-                window.location.href = 'login.html';
+                window.location.href = 'index.html';
             }
         });
 

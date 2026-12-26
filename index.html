@@ -464,21 +464,31 @@
         const provider = new GoogleAuthProvider();
 
         // Google Login Handler
+        let loggingIn = false;
         async function handleGoogleLogin() {
+            if (loggingIn) return;
+            loggingIn = true;
+            const btn = document.querySelector('.login-button');
+            btn.disabled = true;
+            btn.innerHTML = '<div class="google-logo"></div> Signing in...';
             try {
                 const result = await signInWithPopup(auth, provider);
-                console.log('User signed in:', result.user);
                 window.location.href = 'dashboard.html';
             } catch (error) {
                 console.error('Sign in error:', error);
-                alert('Login failed. Please try again.');
+                if (error.code !== 'auth/popup-closed-by-user') {
+                    alert('Login failed. Please try again.');
+                }
+                btn.disabled = false;
+                btn.innerHTML = '<div class="google-logo"></div> Continue with Google';
+                loggingIn = false;
             }
         }
 
-        // Auth state listener
+        // Auth state listener — redirect if already signed in
         onAuthStateChanged(auth, (user) => {
             if (user) {
-                console.log('User is signed in:', user);
+                window.location.href = 'dashboard.html';
             }
         });
 
