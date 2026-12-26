@@ -43,11 +43,170 @@
             height: 50px;
             border-radius: 50%;
             border: 2px solid var(--primary-gold);
+            cursor: pointer;
+            transition: box-shadow 0.2s ease;
+        }
+
+        .user-avatar:hover {
+            box-shadow: 0 0 0 3px rgba(201, 169, 110, 0.4);
         }
 
         .user-name {
             font-weight: 500;
             color: var(--soft-white);
+        }
+
+        /* Profile Dropdown */
+        .profile-dropdown {
+            position: fixed;
+            top: 5.5rem;
+            right: 2rem;
+            width: 300px;
+            background: rgba(15, 15, 20, 0.97);
+            backdrop-filter: blur(30px);
+            border: 1px solid rgba(201, 169, 110, 0.3);
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            z-index: 999;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(-8px) scale(0.97);
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .profile-dropdown.open {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: all;
+        }
+
+        .dropdown-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .dropdown-avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: 2px solid var(--primary-gold);
+            flex-shrink: 0;
+        }
+
+        .dropdown-info { overflow: hidden; }
+
+        .dropdown-name {
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--soft-white);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .dropdown-email {
+            font-size: 0.78rem;
+            color: rgba(255, 255, 255, 0.45);
+            margin-top: 0.2rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .dropdown-section {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .dropdown-section-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(255, 255, 255, 0.3);
+            margin-bottom: 0.75rem;
+        }
+
+        .submission-status-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 0.9rem 1rem;
+        }
+
+        .submission-status-card.none {
+            border-color: rgba(255, 107, 107, 0.2);
+        }
+
+        .submission-title {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--soft-white);
+            margin-bottom: 0.4rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .submission-status-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .status-dot.submitted { background: rgba(255,255,255,0.4); }
+        .status-dot.shortlisted { background: #f59e0b; }
+        .status-dot.approved { background: #4CAF50; }
+        .status-dot.rejected { background: #ef4444; }
+
+        .status-text {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.55);
+        }
+
+        .status-text.shortlisted { color: #f59e0b; }
+        .status-text.approved { color: #4CAF50; }
+        .status-text.rejected { color: #ef4444; }
+
+        .no-submission-text {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .dropdown-footer {
+            padding: 0.75rem 1rem;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            border-radius: 10px;
+            color: #ef4444;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: rgba(239, 68, 68, 0.5);
         }
 
         /* Main Container */
@@ -276,8 +435,32 @@
 <body>
     <!-- User Profile -->
     <div class="user-profile">
-        <img id="userAvatar" class="user-avatar" src="" alt="User Avatar">
+        <img id="userAvatar" class="user-avatar" src="" alt="User Avatar" onclick="toggleDropdown()">
         <span id="userName" class="user-name"></span>
+    </div>
+
+    <!-- Profile Dropdown -->
+    <div class="profile-dropdown" id="profileDropdown">
+        <div class="dropdown-header">
+            <img id="dropdownAvatar" class="dropdown-avatar" src="" alt="Avatar">
+            <div class="dropdown-info">
+                <div class="dropdown-name" id="dropdownName"></div>
+                <div class="dropdown-email" id="dropdownEmail"></div>
+            </div>
+        </div>
+
+        <div class="dropdown-section">
+            <div class="dropdown-section-label">My Submission</div>
+            <div class="submission-status-card none" id="submissionCard">
+                <div class="no-submission-text">No submission yet</div>
+            </div>
+        </div>
+
+        <div class="dropdown-footer">
+            <button class="logout-btn" id="logoutBtn">
+                <span>⬠</span> Sign Out
+            </button>
+        </div>
     </div>
 
     <!-- Main Container -->
@@ -325,7 +508,7 @@
 
     <script type="module">
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
-        import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        import { getAuth, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
         import { getFirestore, collection, query, where, getDocs } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 
         const firebaseConfig = {
@@ -342,32 +525,74 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        onAuthStateChanged(auth, async (user) => {
-            if (user) {
-                document.getElementById('userName').textContent = user.displayName || 'User';
-                document.getElementById('userAvatar').src = user.photoURL || 'https://via.placeholder.com/50';
+        const statusLabels = {
+            submitted:   { text: 'Under Review',  cls: 'submitted' },
+            shortlisted: { text: 'Shortlisted ⭐', cls: 'shortlisted' },
+            approved:    { text: 'Approved ✅',    cls: 'approved' },
+            rejected:    { text: 'Not Selected',   cls: 'rejected' },
+        };
 
-                // Check if this user already submitted — show a subtle indicator on the Submit card
-                const q = query(collection(db, 'ideas'), where('userId', '==', user.uid));
-                const snap = await getDocs(q);
-                if (!snap.empty) {
-                    const tag = document.querySelector('.casket .status-tag.urgent');
-                    if (tag) {
-                        tag.textContent = 'Submitted';
-                        tag.style.background = '#4CAF50';
-                    }
-                    const deadline = document.querySelector('.casket .deadline');
-                    if (deadline) deadline.textContent = '✅ Your idea has been submitted';
-                }
-            } else {
-                window.location.href = 'index.html';
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) { window.location.href = 'index.html'; return; }
+
+            // Top bar
+            const displayName = user.displayName || 'User';
+            const avatar = user.photoURL || 'https://via.placeholder.com/50';
+            document.getElementById('userName').textContent = displayName;
+            document.getElementById('userAvatar').src = avatar;
+
+            // Dropdown
+            document.getElementById('dropdownName').textContent = displayName;
+            document.getElementById('dropdownEmail').textContent = user.email;
+            document.getElementById('dropdownAvatar').src = avatar;
+
+            // Fetch user's submission
+            const q = query(collection(db, 'ideas'), where('userId', '==', user.uid));
+            const snap = await getDocs(q);
+
+            if (!snap.empty) {
+                const idea = snap.docs[0].data();
+                const s = statusLabels[idea.status] || statusLabels.submitted;
+
+                // Update submit casket
+                const tag = document.querySelector('.casket .status-tag.urgent');
+                if (tag) { tag.textContent = 'Submitted'; tag.style.background = '#4CAF50'; }
+                const deadline = document.querySelector('.casket .deadline');
+                if (deadline) deadline.textContent = '✅ Your idea has been submitted';
+
+                // Update dropdown card
+                const card = document.getElementById('submissionCard');
+                card.classList.remove('none');
+                card.innerHTML = `
+                    <div class="submission-title">${idea.title || 'Untitled'}</div>
+                    <div class="submission-status-row">
+                        <div class="status-dot ${s.cls}"></div>
+                        <div class="status-text ${s.cls}">${s.text}</div>
+                    </div>`;
             }
         });
 
-        function navigateTo(page) {
-            window.location.href = page;
-        }
+        // Dropdown toggle
+        window.toggleDropdown = function () {
+            document.getElementById('profileDropdown').classList.toggle('open');
+        };
 
+        // Close dropdown on outside click
+        document.addEventListener('click', (e) => {
+            const dropdown = document.getElementById('profileDropdown');
+            const avatar = document.getElementById('userAvatar');
+            if (!dropdown.contains(e.target) && e.target !== avatar) {
+                dropdown.classList.remove('open');
+            }
+        });
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            await signOut(auth);
+            window.location.href = 'index.html';
+        });
+
+        function navigateTo(page) { window.location.href = page; }
         window.navigateTo = navigateTo;
     </script>
 </body>
