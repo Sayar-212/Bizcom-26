@@ -7,69 +7,57 @@
     <link rel="icon" type="image/png" href="https://i.ibb.co/nMwx0N6L/images-3-removebg-preview-1.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Uncial+Antiqua&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.cdnfonts.com/css/samarkan" rel="stylesheet">
-    <link href="https://fonts.cdnfonts.com/css/trajan-pro-3" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js" defer></script>
+
     <style>
         :root {
-            --primary-gold: #C9A96E;
-            --accent-blue: #6B73FF;
-            --deep-black: #0A0A0A;
-            --dark-navy: #111111;
-            --midnight: #1A1A1A;
+            --gold: #C9A96E;
+            --gold-light: #FFD700;
+            --gold-dark: #B8860B;
+            --black: #000000;
             --soft-white: #FAFAFA;
-            --glass-white: rgba(255, 255, 255, 0.05);
-            --glass-border: rgba(255, 255, 255, 0.1);
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
-        html {
-            scroll-behavior: smooth;
-        }
+        html, body { width: 100%; height: 100%; overflow: hidden; }
 
         body {
             font-family: 'Inter', sans-serif;
-            background: url('https://allegiance-educare.in/storage/uploads/colleges/1652790121Aerial%20View.JPG') center/cover no-repeat fixed;
+            background: #000;
             color: var(--soft-white);
-            overflow-x: hidden;
-            cursor: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGVsbGlwc2UgY3g9IjE2IiBjeT0iMjAiIHJ4PSI4IiByeT0iMTAiIGZpbGw9IiMwMDAwMDAiLz4KPGVsbGlwc2UgY3g9IjE2IiBjeT0iMTgiIHJ4PSI2IiByeT0iOCIgZmlsbD0iI0ZGRkZGRiIvPgo8Y2lyY2xlIGN4PSIxNCIgY3k9IjE0IiByPSIxLjUiIGZpbGw9IiMwMDAwMDAiLz4KPGNpcmNsZSBjeD0iMTgiIGN5PSIxNCIgcj0iMS41IiBmaWxsPSIjMDAwMDAwIi8+Cjxwb2x5Z29uIHBvaW50cz0iMTYsMTYgMTQsMTggMTgsMTgiIGZpbGw9IiNGRkE1MDAiLz4KPC9zdmc+') 16 16, auto;
-            min-height: 100vh;
-            position: relative;
+            cursor: none;
         }
 
-        body::before {
-            content: '';
+        /* ── Canvas background ── */
+        #starCanvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+        }
+
+        /* ── Sweep line ── */
+        .sweep {
             position: fixed;
             top: 0;
-            left: 0;
+            left: -100%;
             width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.85);
-            z-index: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            z-index: 50;
+            animation: sweep 1.2s cubic-bezier(0.4, 0, 0.2, 1) 0.2s forwards;
         }
 
+        @keyframes sweep {
+            to { left: 100%; }
+        }
 
-
-
-
-
-
-        /* Elegant Loader */
+        /* ── Loader ── */
         .loader {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background: var(--deep-black);
+            inset: 0;
+            background: #000;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -77,425 +65,530 @@
             z-index: 10000;
         }
 
-        .loader-content {
-            text-align: center;
-        }
-
         .loader-title {
-            font-family: 'Trajan Pro 3', 'Samarkan', 'Cinzel Decorative', serif;
-            font-size: 4rem;
-            font-weight: 700;
-            margin-bottom: 1rem;
-            letter-spacing: 0.25em;
-            opacity: 0;
-            animation: fadeInUp 1s ease 0.5s forwards;
-            background: linear-gradient(135deg, #B8860B 0%, #DAA520 25%, #FFD700 50%, #DAA520 75%, #B8860B 100%);
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            letter-spacing: 0.3em;
+            background: linear-gradient(135deg, var(--gold-dark), var(--gold-light), var(--gold-dark));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
-            text-shadow: 0 0 40px rgba(255, 215, 0, 0.6);
-            filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.4));
-        }
-
-        .loader-subtitle {
-            font-family: 'Cinzel', serif;
-            font-size: 1.5rem;
-            color: rgba(255, 255, 255, 0.7);
-            margin-bottom: 3rem;
             opacity: 0;
-            animation: fadeInUp 1s ease 1s forwards;
-            letter-spacing: 0.1em;
+            transform: translateY(20px);
+            animation: riseIn 0.9s ease 0.3s forwards;
         }
 
-        .progress-container {
-            width: 400px;
-            height: 2px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 1px;
+        .loader-sub {
+            font-size: 0.85rem;
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.4);
+            margin-top: 0.75rem;
+            opacity: 0;
+            animation: riseIn 0.9s ease 0.7s forwards;
+        }
+
+        .progress-wrap {
+            margin-top: 3rem;
+            width: 320px;
+            height: 1px;
+            background: rgba(255,255,255,0.08);
             overflow: hidden;
-            position: relative;
+            opacity: 0;
+            animation: riseIn 0.5s ease 1s forwards;
         }
 
         .progress-bar {
             height: 100%;
             width: 0%;
-            background: linear-gradient(90deg, var(--primary-gold), var(--accent-blue));
-            transition: width 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            background: linear-gradient(90deg, var(--gold-dark), var(--gold-light));
+            transition: width 0.25s ease;
             position: relative;
         }
 
         .progress-bar::after {
             content: '';
             position: absolute;
-            top: 0;
             right: 0;
-            width: 20px;
+            top: 0;
+            width: 40px;
             height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6));
-            animation: shimmer 1s ease-in-out infinite;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.8));
         }
 
-        @keyframes shimmer {
-            0% { transform: translateX(-20px); }
-            100% { transform: translateX(20px); }
+        @keyframes riseIn {
+            to { opacity: 1; transform: translateY(0); }
         }
 
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+        /* ── Navbar ── */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 1.5rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
         }
 
-        /* Hero Section */
+        .nav-side {
+            display: flex;
+            gap: 2.5rem;
+            flex: 1;
+        }
+
+        .nav-side.right { justify-content: flex-end; }
+
+        .nav-logos {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+        }
+
+        .nav-logo {
+            height: 44px;
+            width: auto;
+            object-fit: contain;
+            opacity: 0.7;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            filter: brightness(1.1);
+        }
+
+        .nav-logo:hover { opacity: 1; transform: scale(1.08); }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.5);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: color 0.3s ease;
+            padding: 0.3rem 0;
+            position: relative;
+        }
+
+        .nav-btn::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--gold);
+            transition: width 0.3s ease;
+        }
+
+        .nav-btn:hover { color: var(--gold); }
+        .nav-btn:hover::after { width: 100%; }
+
+        /* ── Hero ── */
         .hero {
-            height: 100vh;
+            position: fixed;
+            inset: 0;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            position: relative;
-            overflow: hidden;
+            z-index: 10;
         }
 
-        .hero-content {
-            text-align: center;
-            z-index: 2;
-        }
-
-        .hero-title {
-            font-family: 'Trajan Pro 3', 'Cinzel Decorative', serif;
-            font-size: 8rem;
-            font-weight: 700;
-            margin-bottom: 1.5rem;
-            letter-spacing: 0.3em;
-            opacity: 0;
-            transform: translateY(50px);
-            animation: heroEnter 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) 2s forwards;
-            background: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 30%, #D4AF37 70%, #FFD700 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            text-shadow: none;
-            filter: drop-shadow(0 0 30px rgba(59, 130, 246, 0.4));
-        }
-
-
-
-        /* Transparent Navigation */
-        .navbar {
-            position: absolute;
-            top: 2rem;
-            left: 3rem;
-            right: 3rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            z-index: 1000;
-            opacity: 0;
-            animation: fadeIn 1s ease 2s forwards;
-        }
-
-        .nav-left, .nav-right {
-            display: flex;
-            gap: 2rem;
-            flex: 1;
-        }
-
-        .nav-right {
-            justify-content: flex-end;
-        }
-
-        .nav-logos {
-            display: flex;
-            gap: 2rem;
-            justify-content: center;
-            align-items: center;
-            flex: 2;
-        }
-
-        .nav-logo {
-            width: 70px;
-            height: 70px;
-            object-fit: contain;
-            transition: transform 0.3s ease;
-        }
-
-        .nav-logo:hover {
-            transform: scale(1.1);
-        }
-
-        .nav-btn {
-            background: transparent;
-            border: none;
-            color: rgba(255, 255, 255, 0.6);
-            padding: 0.5rem 0;
-            font-family: serif;
-            font-size: 1rem;
-            font-weight: 400;
-            letter-spacing: 0.05em;
-            cursor: pointer;
-            position: relative;
-            transition: all 0.3s ease;
-        }
-
-        .nav-btn:hover {
-            color: var(--primary-gold);
-        }
-
-        .hero-teaser {
-            font-family: 'Cinzel', serif;
-            font-size: 1.1rem;
-            font-weight: 500;
-            background: linear-gradient(135deg, #D4AF37 0%, #FFD700 50%, #B8860B 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            text-align: center;
-            margin-bottom: 1.5rem;
-            letter-spacing: 0.3em;
+        .hero-eyebrow {
+            font-size: 0.75rem;
+            letter-spacing: 0.5em;
             text-transform: uppercase;
+            color: var(--gold);
             opacity: 0;
-            transform: translateY(20px);
-            animation: heroEnter 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) 1.5s forwards;
+            margin-bottom: 1.5rem;
             position: relative;
         }
 
-        .hero-teaser::after {
+        .hero-eyebrow::before,
+        .hero-eyebrow::after {
             content: '';
             position: absolute;
-            bottom: -8px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 60px;
+            top: 50%;
+            width: 40px;
             height: 1px;
-            background: linear-gradient(90deg, transparent, var(--primary-gold), transparent);
+            background: linear-gradient(90deg, transparent, var(--gold));
         }
 
-        @keyframes heroEnter {
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
+        .hero-eyebrow::before { right: calc(100% + 1rem); transform: scaleX(-1); }
+        .hero-eyebrow::after  { left: calc(100% + 1rem); }
 
-        @keyframes fadeIn {
-            to { opacity: 1; }
-        }
-
-        /* Login Button */
-        .login-container {
+        .hero-title {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: clamp(3.5rem, 10vw, 9rem);
+            font-weight: 900;
+            letter-spacing: 0.15em;
+            line-height: 1;
+            text-align: center;
             opacity: 0;
-            transform: translateY(30px);
-            animation: heroEnter 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) 3s forwards;
-            display: flex;
-            justify-content: center;
-            width: 100%;
+            background: linear-gradient(160deg,
+                #fff 0%,
+                var(--gold-light) 35%,
+                var(--gold) 55%,
+                var(--gold-dark) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 60px rgba(201,169,110,0.25));
+        }
+
+        .hero-rule {
+            width: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            margin: 2rem auto;
+        }
+
+        .hero-tagline {
+            font-size: 0.8rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.35);
+            opacity: 0;
+            margin-bottom: 3rem;
+        }
+
+        /* ── Login button ── */
+        .login-wrap {
+            opacity: 0;
+            position: relative;
         }
 
         .login-button {
-            background: rgba(255, 255, 255, 0.03);
-            backdrop-filter: blur(30px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 60px;
-            padding: 1.2rem 2.5rem;
+            position: relative;
+            padding: 1rem 2.5rem;
+            background: transparent;
+            border: 1px solid rgba(201,169,110,0.4);
+            border-radius: 50px;
             font-family: 'Inter', sans-serif;
-            font-size: 1rem;
+            font-size: 0.9rem;
             font-weight: 500;
+            letter-spacing: 0.08em;
             color: var(--soft-white);
             cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-            position: relative;
-            overflow: hidden;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-            letter-spacing: 0.02em;
             display: flex;
             align-items: center;
+            gap: 0.75rem;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+            overflow: hidden;
+            min-width: 260px;
             justify-content: center;
-            gap: 0.8rem;
-            min-width: 280px;
         }
 
         .login-button::before {
             content: '';
             position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: linear-gradient(135deg, rgba(201, 169, 110, 0.1) 0%, rgba(107, 115, 255, 0.1) 100%);
+            inset: 0;
+            background: radial-gradient(ellipse at center, rgba(201,169,110,0.12), transparent 70%);
             opacity: 0;
-            transition: opacity 0.3s ease;
+            transition: opacity 0.4s ease;
         }
 
         .login-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
-            border-color: rgba(255, 255, 255, 0.15);
+            border-color: var(--gold);
+            box-shadow: 0 0 30px rgba(201,169,110,0.2), inset 0 0 20px rgba(201,169,110,0.05);
         }
 
-        .login-button:hover::before {
-            opacity: 1;
+        .login-button:hover::before { opacity: 1; }
+
+        /* Pulsing ring on the button */
+        .login-button::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 54px;
+            border: 1px solid rgba(201,169,110,0.2);
+            animation: pulse-ring 2.5s ease-in-out infinite;
         }
 
-        .google-logo {
-            width: 20px;
-            height: 20px;
-            background: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTIyLjU2IDEyLjI1QzIyLjU2IDExLjQ3IDIyLjQ5IDEwLjcyIDIyLjM2IDEwSDE2VjE0LjI1SDIwLjA5QzE5Ljg5IDE1LjMgMTkuMjcgMTYuMTUgMTguMzggMTYuN1YxOS4ySDIwLjYxQzIxLjgxIDE4LjEgMjIuNTYgMTUuMzUgMjIuNTYgMTIuMjVaIiBmaWxsPSIjNDI4NUY0Ii8+CjxwYXRoIGQ9Ik0xNiAyMkMxOC40MyAyMiAyMC40NyAyMS4xOSAyMS45NiAxOS44NEwyMC4wOSAxNy4yNUMxOS4zOSAxNy44MSAxOC40MyAxOC4xNSAxNiAxOC4xNUMxMy42NSAxOC4xNSAxMS42NyAxNi44MSAxMC45NiAxNC45Mkg4LjU5VjE3LjU4QzEwLjA4IDE5LjkzIDEyLjg0IDIyIDE2IDIyWiIgZmlsbD0iIzM0QTg1MyIvPgo8cGF0aCBkPSJNMTAuOTYgMTQuOTJDMTAuNzYgMTQuMzIgMTAuNjUgMTMuNjggMTAuNjUgMTNDMTAuNjUgMTIuMzIgMTAuNzYgMTEuNjggMTAuOTYgMTEuMDhWOC41SDguNTlDNy45MSA5Ljg2IDcuNSAxMS4zOSA3LjUgMTNDNy41IDE0LjYxIDcuOTEgMTYuMTQgOC41OSAxNy41TDEwLjk2IDE0LjkyWiIgZmlsbD0iI0ZCQkMwNSIvPgo8cGF0aCBkPSJNMTYgNS44NUMxOC4yNyA1Ljg1IDIwLjI2IDYuNjYgMjEuODEgOC4wOUwyNC4yNyA1LjYzQzIxLjk2IDMuNTMgMTguOTggMi41IDE2IDIuNUMxMi44NCAyLjUgMTAuMDggNC41NyA4LjU5IDYuOTJMMTAuOTYgOS41QzExLjY3IDcuNjkgMTMuNjUgNS44NSAxNiA1Ljg1WiIgZmlsbD0iI0VBNDMzNSIvPgo8L3N2Zz4K') no-repeat center;
-            background-size: contain;
+        @keyframes pulse-ring {
+            0%, 100% { opacity: 0.6; transform: scale(1); }
+            50%       { opacity: 0;   transform: scale(1.04); }
         }
 
-        /* Responsive Design */
+        .google-icon {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            background: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTIyLjU2IDEyLjI1QzIyLjU2IDExLjQ3IDIyLjQ5IDEwLjcyIDIyLjM2IDEwSDE2VjE0LjI1SDIwLjA5QzE5Ljg5IDE1LjMgMTkuMjcgMTYuMTUgMTguMzggMTYuN1YxOS4ySDIwLjYxQzIxLjgxIDE4LjEgMjIuNTYgMTUuMzUgMjIuNTYgMTIuMjVaIiBmaWxsPSIjNDI4NUY0Ii8+CjxwYXRoIGQ9Ik0xNiAyMkMxOC40MyAyMiAyMC40NyAyMS4xOSAyMS45NiAxOS44NEwyMC4wOSAxNy4yNUMxOS4zOSAxNy44MSAxOC40MyAxOC4xNSAxNiAxOC4xNUMxMy42NSAxOC4xNSAxMS42NyAxNi44MSAxMC45NiAxNC45Mkg4LjU5VjE3LjU4QzEwLjA4IDE5LjkzIDEyLjg0IDIyIDE2IDIyWiIgZmlsbD0iIzM0QTg1MyIvPgo8cGF0aCBkPSJNMTAuOTYgMTQuOTJDMTAuNzYgMTQuMzIgMTAuNjUgMTMuNjggMTAuNjUgMTNDMTAuNjUgMTIuMzIgMTAuNzYgMTEuNjggMTAuOTYgMTEuMDhWOC41SDguNTlDNy45MSA5Ljg2IDcuNSAxMS4zOSA3LjUgMTNDNy41IDE0LjYxIDcuOTEgMTYuMTQgOC41OSAxNy41TDEwLjk2IDE0LjkyWiIgZmlsbD0iI0ZCQkMwNSIvPgo8cGF0aCBkPSJNMTYgNS44NUMxOC4yNyA1Ljg1IDIwLjI2IDYuNjYgMjEuODEgOC4wOUwyNC4yNyA1LjYzQzIxLjk2IDMuNTMgMTguOTggMi41IDE2IDIuNUMxMi44NCAyLjUgMTAuMDggNC41NyA4LjU5IDYuOTJMMTAuOTYgOS41QzExLjY3IDcuNjkgMTMuNjUgNS44NSAxNiA1Ljg1WiIgZmlsbD0iI0VBNDMzNSIvPgo8L3N2Zz4K') no-repeat center / contain;
+        }
+
+        /* ── Custom cursor ── */
+        .cursor-dot {
+            position: fixed;
+            width: 6px;
+            height: 6px;
+            background: var(--gold);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 99999;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s ease, opacity 0.3s ease;
+        }
+
+        .cursor-ring {
+            position: fixed;
+            width: 32px;
+            height: 32px;
+            border: 1px solid rgba(201,169,110,0.5);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 99998;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s ease, height 0.3s ease, border-color 0.3s ease;
+        }
+
+        .cursor-ring.hover {
+            width: 50px;
+            height: 50px;
+            border-color: var(--gold);
+        }
+
+        /* ── Responsive ── */
         @media (max-width: 768px) {
-            .hero-title { font-size: 4rem; }
-            .hero-subtitle { font-size: 1.4rem; }
-            .login-button { font-size: 1.1rem; padding: 1.2rem 2.5rem; }
-        }
-
-        @media (max-width: 480px) {
-            .hero-title { font-size: 3rem; }
-            .loader-title { font-size: 3rem; }
+            .navbar { padding: 1rem 1.5rem; }
+            .nav-logos { gap: 0.75rem; }
+            .nav-logo { height: 32px; }
+            .nav-btn { font-size: 0.75rem; }
+            .hero-eyebrow { font-size: 0.65rem; letter-spacing: 0.3em; }
+            .hero-eyebrow::before, .hero-eyebrow::after { display: none; }
         }
     </style>
 </head>
 <body>
-    <!-- Navigation Bar -->
-    <nav class="navbar">
-        <div class="nav-left">
-            <button class="nav-btn" onclick="window.open('https://hbs.edu.in', '_blank')">Institute</button>
-            <button class="nav-btn" onclick="window.location.href='archive.html'">Archive</button>
-        </div>
-        <div class="nav-logos">
-            <img src="iic_logo.png" alt="IIC Logo" class="nav-logo">
-            <img src="https://spcputtur.ac.in/img/containers/main/MoE-Logo.png/20187deb5f98ab67f8c5be8762cba7be.webp" alt="MoE Logo" class="nav-logo">
-            <img src="https://hbs.edu.in/images/logo.png" alt="HBS Logo" class="nav-logo">
-            <img src="https://upload.wikimedia.org/wikipedia/en/e/eb/All_India_Council_for_Technical_Education_logo.png" alt="AICTE Logo" class="nav-logo">
-            <img src="https://i.ibb.co/Xr7D3Vny/image-2.png" alt="Ministry of Education Logo" class="nav-logo">
-        </div>
-        <div class="nav-right">
-            <button class="nav-btn" onclick="window.location.href='team.html'">Team</button>
-            <button class="nav-btn" onclick="window.location.href='president.html'">President</button>
-        </div>
-    </nav>
 
+<canvas id="starCanvas"></canvas>
+<div class="sweep"></div>
 
+<!-- Custom Cursor -->
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
 
-    <!-- Elegant Loader -->
-    <div class="loader">
-        <div class="loader-content">
-            <div class="loader-title">Bizcom'27</div>
-            <div class="loader-subtitle">Where Innovation Speaks Business</div>
-            <div class="progress-container">
-                <div class="progress-bar"></div>
-            </div>
-        </div>
+<!-- Loader -->
+<div class="loader" id="loader">
+    <div class="loader-title">BIZCOM'27</div>
+    <div class="loader-sub">Where Innovation Speaks Business</div>
+    <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar"></div>
     </div>
+</div>
 
-    <!-- Hero Section -->
-    <section class="hero">
-        <div class="hero-content">
-            <div class="hero-teaser">IIC-HBS presents</div>
-            <h1 class="hero-title">Bizcom'27</h1>
-            <div class="login-container">
-                <button class="login-button" onclick="handleGoogleLogin()">
-                    <div class="google-logo"></div>
-                    Continue with Google
-                </button>
-            </div>
-        </div>
-    </section>
+<!-- Navbar -->
+<nav class="navbar" id="navbar">
+    <div class="nav-side">
+        <button class="nav-btn" onclick="window.open('https://hbs.edu.in','_blank')">Institute</button>
+        <button class="nav-btn" onclick="location.href='archive.html'">Archive</button>
+    </div>
+    <div class="nav-logos">
+        <img src="iic_logo.png"           alt="IIC"   class="nav-logo">
+        <img src="https://spcputtur.ac.in/img/containers/main/MoE-Logo.png/20187deb5f98ab67f8c5be8762cba7be.webp" alt="MoE"   class="nav-logo">
+        <img src="https://hbs.edu.in/images/logo.png" alt="HBS"   class="nav-logo">
+        <img src="https://upload.wikimedia.org/wikipedia/en/e/eb/All_India_Council_for_Technical_Education_logo.png" alt="AICTE" class="nav-logo">
+        <img src="https://i.ibb.co/Xr7D3Vny/image-2.png" alt="MoE Innovation" class="nav-logo">
+    </div>
+    <div class="nav-side right">
+        <button class="nav-btn" onclick="location.href='team.html'">Team</button>
+        <button class="nav-btn" onclick="location.href='president.html'">President</button>
+    </div>
+</nav>
 
-    <script type="module">
-        // Initialize App
-        document.addEventListener('DOMContentLoaded', function() {
-            initLoader();
-        });
+<!-- Hero -->
+<section class="hero" id="hero">
+    <div class="hero-eyebrow" id="eyebrow">IIC · HBS presents</div>
+    <h1 class="hero-title" id="heroTitle">BIZCOM'27</h1>
+    <div class="hero-rule" id="heroRule"></div>
+    <div class="hero-tagline" id="heroTagline">Where Innovation Speaks Business</div>
+    <div class="login-wrap" id="loginWrap">
+        <button class="login-button" id="loginBtn" onclick="handleGoogleLogin()">
+            <div class="google-icon"></div>
+            Continue with Google
+        </button>
+    </div>
+</section>
 
-        // Elegant Loader
-        function initLoader() {
-            const progressBar = document.querySelector('.progress-bar');
-            const loader = document.querySelector('.loader');
-            
-            let progress = 0;
-            const interval = setInterval(() => {
-                progress += Math.random() * 8 + 2;
-                if (progress >= 100) {
-                    progress = 100;
-                    clearInterval(interval);
-                    setTimeout(() => {
-                        gsap.to(loader, {
-                            opacity: 0,
-                            duration: 1,
-                            ease: "power2.out",
-                            onComplete: () => {
-                                loader.style.display = 'none';
-                            }
-                        });
-                    }, 1000);
-                }
-                progressBar.style.width = progress + '%';
-            }, 100);
+<script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyAKmTuBeqneZyMrni9aKwLkXRBB018K2cI",
+        authDomain: "bizcom-39d83.firebaseapp.com",
+        projectId: "bizcom-39d83",
+        storageBucket: "bizcom-39d83.firebasestorage.app",
+        messagingSenderId: "514070473542",
+        appId: "1:514070473542:web:09016635c87fa2a672d347",
+        measurementId: "G-76S9PN60B7"
+    };
+
+    const app  = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+
+    onAuthStateChanged(auth, user => { if (user) location.href = 'dashboard.html'; });
+
+    let loggingIn = false;
+    window.handleGoogleLogin = async function () {
+        if (loggingIn) return;
+        loggingIn = true;
+        const btn = document.getElementById('loginBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<div class="google-icon"></div> Signing in…';
+        try {
+            await signInWithPopup(auth, provider);
+            location.href = 'dashboard.html';
+        } catch (err) {
+            if (err.code !== 'auth/popup-closed-by-user') alert('Login failed. Please try again.');
+            btn.disabled = false;
+            btn.innerHTML = '<div class="google-icon"></div> Continue with Google';
+            loggingIn = false;
         }
+    };
 
+    // ── Star canvas ──
+    const canvas = document.getElementById('starCanvas');
+    const ctx    = canvas.getContext('2d');
+    let stars    = [];
 
+    function resize() {
+        canvas.width  = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
 
-
-
-        // Firebase imports and configuration
-        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
-        import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyAKmTuBeqneZyMrni9aKwLkXRBB018K2cI",
-            authDomain: "bizcom-39d83.firebaseapp.com",
-            projectId: "bizcom-39d83",
-            storageBucket: "bizcom-39d83.firebasestorage.app",
-            messagingSenderId: "514070473542",
-            appId: "1:514070473542:web:09016635c87fa2a672d347",
-            measurementId: "G-76S9PN60B7"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const provider = new GoogleAuthProvider();
-
-        // Google Login Handler
-        let loggingIn = false;
-        async function handleGoogleLogin() {
-            if (loggingIn) return;
-            loggingIn = true;
-            const btn = document.querySelector('.login-button');
-            btn.disabled = true;
-            btn.innerHTML = '<div class="google-logo"></div> Signing in...';
-            try {
-                const result = await signInWithPopup(auth, provider);
-                window.location.href = 'dashboard.html';
-            } catch (error) {
-                console.error('Sign in error:', error);
-                if (error.code !== 'auth/popup-closed-by-user') {
-                    alert('Login failed. Please try again.');
-                }
-                btn.disabled = false;
-                btn.innerHTML = '<div class="google-logo"></div> Continue with Google';
-                loggingIn = false;
-            }
+    function initStars() {
+        stars = [];
+        const count = Math.floor((canvas.width * canvas.height) / 6000);
+        for (let i = 0; i < count; i++) {
+            stars.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 1.2 + 0.2,
+                a: Math.random(),
+                speed: Math.random() * 0.003 + 0.001,
+                drift: (Math.random() - 0.5) * 0.08
+            });
         }
+    }
 
-        // Auth state listener — redirect if already signed in
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                window.location.href = 'dashboard.html';
-            }
+    function drawStars() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        stars.forEach(s => {
+            s.a += s.speed;
+            s.x += s.drift;
+            if (s.x < 0) s.x = canvas.width;
+            if (s.x > canvas.width) s.x = 0;
+            const alpha = (Math.sin(s.a) * 0.5 + 0.5) * 0.8 + 0.1;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(201,169,110,${alpha})`;
+            ctx.fill();
         });
+        requestAnimationFrame(drawStars);
+    }
 
+    resize();
+    initStars();
+    drawStars();
+    window.addEventListener('resize', () => { resize(); initStars(); });
 
+    // ── Custom cursor ──
+    const dot  = document.getElementById('cursorDot');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
 
-        // Make function global
-        window.handleGoogleLogin = handleGoogleLogin;
-    </script>
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+
+    (function animCursor() {
+        rx += (mx - rx) * 0.12;
+        ry += (my - ry) * 0.12;
+        dot.style.left  = mx + 'px';
+        dot.style.top   = my + 'px';
+        ring.style.left = rx + 'px';
+        ring.style.top  = ry + 'px';
+        requestAnimationFrame(animCursor);
+    })();
+
+    document.querySelectorAll('button, .nav-btn, .nav-logo').forEach(el => {
+        el.addEventListener('mouseenter', () => ring.classList.add('hover'));
+        el.addEventListener('mouseleave', () => ring.classList.remove('hover'));
+    });
+
+    // ── Loader → hero reveal ──
+    const bar    = document.getElementById('progressBar');
+    const loader = document.getElementById('loader');
+    let progress = 0;
+
+    const fill = setInterval(() => {
+        progress += Math.random() * 12 + 4;
+        if (progress >= 100) {
+            progress = 100;
+            clearInterval(fill);
+            bar.style.width = '100%';
+
+            setTimeout(() => {
+                // Fade loader out
+                loader.style.transition = 'opacity 0.7s ease';
+                loader.style.opacity    = '0';
+                setTimeout(() => {
+                    loader.style.display = 'none';
+                    revealHero();
+                }, 700);
+            }, 400);
+        }
+        bar.style.width = progress + '%';
+    }, 80);
+
+    function revealHero() {
+        const navbar   = document.getElementById('navbar');
+        const eyebrow  = document.getElementById('eyebrow');
+        const title    = document.getElementById('heroTitle');
+        const rule     = document.getElementById('heroRule');
+        const tagline  = document.getElementById('heroTagline');
+        const loginW   = document.getElementById('loginWrap');
+
+        navbar.style.transition  = 'opacity 0.8s ease';
+        navbar.style.opacity     = '1';
+
+        setTimeout(() => {
+            eyebrow.style.transition  = 'opacity 0.6s ease, transform 0.6s ease';
+            eyebrow.style.opacity     = '1';
+            eyebrow.style.transform   = 'translateY(0)';
+        }, 100);
+
+        setTimeout(() => {
+            title.style.transition = 'opacity 0.9s ease, transform 0.9s cubic-bezier(0.25,0.46,0.45,0.94), filter 0.9s ease';
+            title.style.opacity    = '1';
+            title.style.transform  = 'translateY(0)';
+            title.style.filter     = 'drop-shadow(0 0 60px rgba(201,169,110,0.35))';
+        }, 300);
+
+        setTimeout(() => {
+            rule.style.transition = 'width 0.8s ease';
+            rule.style.width      = '200px';
+        }, 700);
+
+        setTimeout(() => {
+            tagline.style.transition = 'opacity 0.6s ease';
+            tagline.style.opacity    = '1';
+        }, 900);
+
+        setTimeout(() => {
+            loginW.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            loginW.style.opacity    = '1';
+            loginW.style.transform  = 'translateY(0)';
+        }, 1100);
+    }
+</script>
 </body>
 </html>
