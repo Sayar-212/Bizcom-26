@@ -251,7 +251,7 @@
             text-transform: uppercase;
             color: var(--gold);
             margin-bottom: 1rem;
-            opacity: 0;
+            opacity: 1;
         }
 
         .title {
@@ -273,7 +273,7 @@
             height: 1px;
             background: linear-gradient(90deg, transparent, var(--gold), transparent);
             margin: 1.25rem auto 3rem;
-            opacity: 0;
+            opacity: 1;
         }
 
         /* ── Cards ── */
@@ -294,8 +294,7 @@
             text-align: center;
             cursor: pointer;
             overflow: hidden;
-            opacity: 0;
-            transform: translateY(24px);
+            opacity: 1;
             transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
         }
 
@@ -596,35 +595,7 @@
 
     // ── Page entrance animation ──
     function revealPage() {
-        const eyebrow = document.getElementById('eyebrow');
-        const title   = document.getElementById('pageTitle');
-        const rule    = document.getElementById('titleRule');
-        const cards   = [document.getElementById('card0'), document.getElementById('card1'), document.getElementById('card2')];
-
-        setTimeout(() => {
-            eyebrow.style.transition = 'opacity 0.5s ease';
-            eyebrow.style.opacity    = '1';
-        }, 50);
-
-        setTimeout(() => {
-            title.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
-            title.style.opacity    = '1';
-            title.style.transform  = 'translateY(0)';
-        }, 200);
-
-        setTimeout(() => {
-            rule.style.transition = 'opacity 0.5s ease, width 0.7s ease';
-            rule.style.opacity    = '1';
-            rule.style.width      = '80px';
-        }, 500);
-
-        cards.forEach((card, i) => {
-            setTimeout(() => {
-                card.style.transition = 'opacity 0.6s ease, transform 0.6s cubic-bezier(0.25,0.46,0.45,0.94)';
-                card.style.opacity    = '1';
-                card.style.transform  = 'translateY(0)';
-            }, 650 + i * 120);
-        });
+        // elements are visible by default — nothing to animate
     }
 
     // ── Dropdown ──
